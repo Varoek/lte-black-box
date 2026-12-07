@@ -1,0 +1,43 @@
+{% if cur %}
+  {% set s = 'nodata' if cur.stale else cur.row.state %}
+  <div class="status {{ s }}">
+    {% if cur.stale %}NO DATA - the black box itself stopped recording{% else %}LINK: {{ cur.row.state | upper }}{% endif %}
+    <small>last check {{ cur.age }}s ago |
+      ping 1.1.1.1: {{ cur.row.cf_ms if cur.row.cf_ms is not none else 'timeout' }} ms |
+      DNS: {{ cur.row.dns_cf_ms | round(0) if cur.row.dns_cf_ms is not none else 'fail' }} ms |
+      tunnel HTTP: {{ cur.row.http_code or 'fail' }}</small>
+  </div>
+{% else %}
+  <div class="status nodata">Waiting for the first check...</div>
+{% endif %}
+
+<div class="cards">
+  <div class="card">Reachable (24h)<b>{{ st.reachable if st.reachable is not none else '-' }}%</b></div>
+  <div class="card">Clean (24h)<b>{{ st.clean if st.clean is not none else '-' }}%</b></div>
+  <div class="card">Avg ping<b>{{ st.avg_ms if st.avg_ms is not none else '-' }} ms</b></div>
+  <div class="card">p95 ping<b>{{ st.p95_ms if st.p95_ms is not none else '-' }} ms</b></div>
+  <div class="card">IP changes<b>{{ st.ip_changes }}</b></div>
+</div>
+
+<h3>Last 24 hours (each block = 10 min)</h3>
+<div class="tl">
+  {% for b in tl %}<span class="b {{ b.state }}" title="{{ b.label }} - {{ b.state }}"></span>{% endfor %}
+</div>
+<div class="legend">
+  <span><span class="pill ok">&nbsp;</span> ok</span>
+  <span><span class="pill degraded">&nbsp;</span> degraded</span>
+  <span><span class="pill down">&nbsp;</span> down</span>
+  <span><span class="pill nodata">&nbsp;</span> no data</span>
+</div>
+
+<h3>Incidents</h3>
+{% if inc %}
+<table>
+  <tr><th>Started</th><th>Worst state</th><th>Lasted</th></tr>
+  {% for i in inc %}
+  <tr><td>{{ i.start }}</td><td><span class="pill {{ i.worst }}">{{ i.worst }}</span></td><td>{{ i.dur }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No incidents in the last 24 hours.</p>
+{% endif %}

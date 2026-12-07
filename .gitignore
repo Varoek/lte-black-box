@@ -1,0 +1,10 @@
+.env
+storage/
+data/
+prometheus-data/
+grafana-data/
+__pycache__/
+*.pyc
+*.bak
+.venv/
+.pytest_cache/

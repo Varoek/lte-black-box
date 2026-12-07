@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTE Black Box</title>
+<script src="/static/htmx.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3;
+         max-width: 900px; margin: 0 auto; padding: 16px; }
+  a { color: #58a6ff; }
+  nav { display: flex; justify-content: space-between; align-items: baseline; }
+  .status { padding: 16px; border-radius: 8px; font-size: 1.4em; font-weight: 600; margin: 12px 0; }
+  .status small { font-weight: 400; font-size: .6em; display: block; margin-top: 4px; }
+  .ok { background: #2ea043; } .degraded { background: #d29922; color: #111; }
+  .down { background: #da3633; } .nodata { background: #484f58; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; }
+  .card { background: #161b22; border-radius: 8px; padding: 10px; }
+  .card b { display: block; font-size: 1.3em; }
+  .tl { display: flex; gap: 2px; margin: 8px 0 4px; }
+  .tl .b { flex: 1; height: 36px; border-radius: 2px; }
+  .legend span { margin-right: 12px; font-size: .8em; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px; border-bottom: 1px solid #30363d; }
+  .pill { padding: 2px 8px; border-radius: 10px; font-size: .8em; }
+</style>
+</head>
+<body>
+<nav><h2>LTE Black Box</h2><a href="/daily">Daily summary &rarr;</a></nav>
+<div id="dash" hx-get="/partial" hx-trigger="every 30s" hx-swap="innerHTML">
+  {% include "_dash.html" %}
+</div>
+</body>
+</html>

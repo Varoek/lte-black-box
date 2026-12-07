@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTE Black Box - Daily</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3;
+         max-width: 900px; margin: 0 auto; padding: 16px; }
+  a { color: #58a6ff; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px; border-bottom: 1px solid #30363d; font-size: .9em; }
+</style>
+</head>
+<body>
+<p><a href="/">&larr; Live view</a></p>
+<h2>Daily summary (local time, set UTC_OFFSET_HOURS in .env)</h2>
+<p>Coverage below 100% means the black box itself was not running for part of that day.</p>
+<table>
+  <tr><th>Day</th><th>Coverage</th><th>Reachable</th><th>Down rounds</th><th>Degraded rounds</th>
+      <th>Avg ms</th><th>Max ms</th><th>Worst hour</th><th>IP changes</th></tr>
+  {% for d in days %}
+  <tr><td>{{ d.day }}</td><td>{{ d.coverage }}%</td><td>{{ d.reachable }}%</td><td>{{ d.down }}</td>
+      <td>{{ d.deg }}</td><td>{{ d.avg_ms }}</td><td>{{ d.max_ms }}</td>
+      <td>{{ d.worst_hour }}</td><td>{{ d.ip_changes }}</td></tr>
+  {% endfor %}
+</table>
+{% if not days %}<p>No data yet.</p>{% endif %}
+</body>
+</html>

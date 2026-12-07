@@ -1,0 +1,9 @@
+# Optional: publish the web pages on localhost instead of using a reverse proxy.
+# Use: docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+services:
+  lteblackbox:
+    ports:
+      - "8000:8000"
+  grafana:
+    ports:
+      - "3000:3000"

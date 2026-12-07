@@ -1,0 +1,82 @@
+services:
+  lteblackbox:
+    build: .
+    container_name: lteblackbox
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-UTC}
+      - UTC_OFFSET_HOURS=${UTC_OFFSET_HOURS:-0}
+      - DB_PATH=/data/blackbox.db
+      - INTERVAL=${INTERVAL:-30}
+      - TUNNEL_URL=${TUNNEL_URL:-https://example.com}
+      - PIHOLE_IP=${PIHOLE_IP:-192.168.1.1}
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      - ${DATA_DIR:-./storage}/data:/data
+    networks:
+      - proxy-net
+      - monitoring
+    expose:
+      - "8000"
+    mem_limit: 128m
+    cpus: 0.25
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${DATA_DIR:-./storage}/prometheus-data:/prometheus
+    networks:
+      - monitoring
+    mem_limit: 384m
+    cpus: 0.5
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    networks:
+      - monitoring
+    mem_limit: 64m
+    cpus: 0.2
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-UTC}
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=${GRAFANA_ROOT_URL:-http://localhost:3000}
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+    volumes:
+      - ${DATA_DIR:-./storage}/grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - proxy-net
+      - monitoring
+    expose:
+      - "3000"
+    mem_limit: 384m
+    cpus: 0.5
+
+networks:
+  proxy-net:
+    external: true
+  monitoring:
